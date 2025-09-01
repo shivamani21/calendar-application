@@ -17,4 +17,6 @@ public interface EventRepository extends JpaRepository<Event, Long> {
 		    @Param("startTime") LocalDateTime startTime,
 		    @Param("endTime") LocalDateTime endTime
 		);
+	
+	List<Event> getEventsByUserId(Long userId);
 }

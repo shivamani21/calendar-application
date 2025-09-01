@@ -38,4 +38,10 @@ public class EventService {
     public List<Event> getAllEvents() {
         return eventRepository.findAll();
     }
+    
+    public List<Event> getEventsByUserId(Long id){
+    	User user = userRepository.findById(id)
+    	        .orElseThrow(() -> new RuntimeException("User not found"));
+    	return eventRepository.getEventsByUserId(user.getId());
+    }
 }

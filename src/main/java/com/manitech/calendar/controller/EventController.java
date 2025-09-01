@@ -34,7 +34,6 @@ public class EventController {
 
     @PostMapping
     public Event createEvent(@RequestBody EventDto eventDto) {
-   
     	Event event=eventMapper.mapToEvent(eventDto);
     	return eventService.createEvent(event);
     }
@@ -42,5 +41,10 @@ public class EventController {
     @GetMapping
     public List<Event> getAllEvents() {
         return eventService.getAllEvents();
+    }
+    
+    @GetMapping("/{id}")
+    public List<Event> getEventsByUserId(@PathVariable Long id){
+    	return eventService.getEventsByUserId(id);
     }
 }
