@@ -1,22 +1,17 @@
 package com.manitech.calendar.controller;
 
+import java.security.Principal;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import com.manitech.calendar.dto.EventDto;
 import com.manitech.calendar.entity.Event;
 import com.manitech.calendar.entity.User;
 import com.manitech.calendar.mapper.EventMapper;
-import com.manitech.calendar.repository.UserRepository;
 import com.manitech.calendar.service.EventService;
+import com.manitech.calendar.service.UserService;
 
 @RestController
 @RequestMapping("/events")
@@ -24,27 +19,40 @@ import com.manitech.calendar.service.EventService;
 public class EventController {
 
     private final EventService eventService;
-    
-    @Autowired
-    private EventMapper eventMapper;
+    private final EventMapper eventMapper;
+    private final UserService userService;
 
-    public EventController(EventService eventService) {
+    public EventController(EventService eventService, EventMapper eventMapper, UserService userService) {
         this.eventService = eventService;
+        this.eventMapper = eventMapper;
+        this.userService = userService;
     }
 
     @PostMapping
-    public Event createEvent(@RequestBody EventDto eventDto) {
-    	Event event=eventMapper.mapToEvent(eventDto);
-    	return eventService.createEvent(event);
+    public Event createEvent(@RequestBody EventDto eventDto, Principal principal) {
+        // principal.getName() returns the username (email) from JWT
+        User user = userService.findByEmail(principal.getName());
+        Event event = eventMapper.mapToEvent(eventDto);
+        event.setUser(user);
+        return eventService.createEvent(event);
     }
 
     @GetMapping
-    public List<Event> getAllEvents() {
-        return eventService.getAllEvents();
+    public ResponseEntity<List<Event>> getAllEvents(Principal principal) {
+        // Return only events for the authenticated user
+        User user = userService.findByEmail(principal.getName());
+        List<Event> events = eventService.getEventsByUserId(user.getId());
+        return ResponseEntity.ok(events);
     }
-    
+
+
     @GetMapping("/{id}")
-    public List<Event> getEventsByUserId(@PathVariable Long id){
-    	return eventService.getEventsByUserId(id);
+    public List<Event> getEventsByUserId(@PathVariable Long id, Principal principal){
+        // ensure request user is same as requested id (optional)
+        User authUser = userService.findByEmail(principal.getName());
+        if(!authUser.getId().equals(id)){
+            throw new SecurityException("Access denied");
+        }
+        return eventService.getEventsByUserId(id);
     }
 }

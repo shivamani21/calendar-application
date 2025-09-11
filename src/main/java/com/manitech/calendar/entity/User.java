@@ -30,6 +30,10 @@ public class User {
     private String email;
 
     private String name;
+    
+    @Column(nullable = false)
+    @JsonIgnore
+    private String password;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
 //    @JsonIgnore

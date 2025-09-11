@@ -1,30 +1,18 @@
 package com.manitech.calendar.service;
 
+import com.manitech.calendar.dto.LoginDto;
+import com.manitech.calendar.dto.UserDto;
+import com.manitech.calendar.entity.User;
+
 import java.util.List;
 
-import org.springframework.stereotype.Service;
+public interface UserService {
+    User createUser(User user);
+    List<User> getAllUsers();
+    User getUserById(Long id);
 
-import com.manitech.calendar.entity.User;
-import com.manitech.calendar.repository.UserRepository;
-
-@Service
-public class UserService {
-
-    private final UserRepository userRepository;
-
-    public UserService(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
-
-    public User createUser(User user) {
-        return userRepository.save(user);
-    }
-
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
-    }
-
-    public User getUserById(Long id) {
-        return userRepository.findById(id).orElse(null);
-    }
+    // new:
+    User registerUser(UserDto userDto);
+    String loginUser(LoginDto loginDto);
+    User findByEmail(String email);
 }
