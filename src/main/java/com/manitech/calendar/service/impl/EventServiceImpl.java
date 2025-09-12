@@ -17,18 +17,40 @@ public class EventServiceImpl implements EventService {
         this.eventRepository = eventRepository;
     }
 
-    @Override
     public Event createEvent(Event event) {
+        boolean hasOverlap = eventRepository.existsOverlappingEvent(
+                event.getUser().getId(),
+                event.getStartTime(),
+                event.getEndTime()
+        );
+
+        if (hasOverlap) {
+            throw new IllegalArgumentException("Event overlaps with an existing event");
+        }
+
         return eventRepository.save(event);
     }
 
     @Override
-    public List<Event> getAllEvents() {
-        return eventRepository.findAll();
-    }
-
-    @Override
-    public List<Event> getEventsByUserId(Long userId) {
+    public List<Event> getAllEventsOfUser(Long userId) {
         return eventRepository.findByUserId(userId);
     }
+
+//    Both getAllEvents and getEventsByUserId returns same!!
+    
+//    @Override
+//    public List<Event> getEventsByUserId(Long userId) {
+//        return eventRepository.findByUserId(userId);
+//    }
+    
+    @Override
+    public void deleteEventById(Long id, Long userId) {
+        Event event = eventRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Event not found"));
+        if (!event.getUser().getId().equals(userId)) {
+            throw new SecurityException("Access denied");
+        }
+        eventRepository.delete(event);
+    }
+
 }

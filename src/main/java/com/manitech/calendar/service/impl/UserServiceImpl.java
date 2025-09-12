@@ -36,10 +36,6 @@ public class UserServiceImpl implements UserService {
         this.jwtUtil = jwtUtil;
     }
 
-    @Override
-    public User createUser(User user) {
-        return userRepository.save(user);
-    }
 
     @Override
     public List<User> getAllUsers() { return userRepository.findAll(); }
@@ -53,7 +49,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public User registerUser(UserDto userDto) {
         if(userRepository.existsByEmail(userDto.getEmail())){
-            throw new IllegalArgumentException("Email already in use");
+            throw new IllegalArgumentException("Email already exists");
         }
         User u = new User();
         u.setEmail(userDto.getEmail());
@@ -80,5 +76,13 @@ public class UserServiceImpl implements UserService {
     public User findByEmail(String email) {
         Optional<User> opt = userRepository.findByEmail(email);
         return opt.orElseThrow(() -> new EntityNotFoundException("User not found: " + email));
+    }
+    
+    @Override
+    public void deleteById(Long id) {
+    	User user = userRepository.findById(id)
+    			.orElseThrow(() -> new RuntimeException("User Not Found"));
+    	
+    	 userRepository.delete(user);
     }
 }

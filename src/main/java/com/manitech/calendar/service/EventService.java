@@ -6,6 +6,7 @@ import com.manitech.calendar.entity.Event;
 
 public interface EventService {
     Event createEvent(Event event);
-    List<Event> getAllEvents();
-    List<Event> getEventsByUserId(Long userId);
+    List<Event> getAllEventsOfUser(Long userId);
+//    List<Event> getEventsByUserId(Long userId);
+    void deleteEventById(Long id,Long userId);
 }

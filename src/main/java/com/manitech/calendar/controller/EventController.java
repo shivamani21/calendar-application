@@ -1,8 +1,8 @@
 package com.manitech.calendar.controller;
 
-import java.security.Principal;
 import java.util.List;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,30 +29,34 @@ public class EventController {
     }
 
     @PostMapping
-    public Event createEvent(@RequestBody EventDto eventDto, Principal principal) {
-        // principal.getName() returns the username (email) from JWT
-        User user = userService.findByEmail(principal.getName());
+    public Event createEvent(@RequestBody EventDto eventDto, Authentication authentication) {
+        User user = userService.findByEmail(authentication.getName());
         Event event = eventMapper.mapToEvent(eventDto);
-        event.setUser(user);
         return eventService.createEvent(event);
     }
 
     @GetMapping
-    public ResponseEntity<List<Event>> getAllEvents(Principal principal) {
+    public ResponseEntity<List<Event>> getAllEventsOfUser(Authentication authentication) {
         // Return only events for the authenticated user
-        User user = userService.findByEmail(principal.getName());
-        List<Event> events = eventService.getEventsByUserId(user.getId());
+        User user = userService.findByEmail(authentication.getName());
+        List<Event> events = eventService.getAllEventsOfUser(user.getId());
         return ResponseEntity.ok(events);
     }
-
-
-    @GetMapping("/{id}")
-    public List<Event> getEventsByUserId(@PathVariable Long id, Principal principal){
-        // ensure request user is same as requested id (optional)
-        User authUser = userService.findByEmail(principal.getName());
-        if(!authUser.getId().equals(id)){
-            throw new SecurityException("Access denied");
-        }
-        return eventService.getEventsByUserId(id);
+    
+    @DeleteMapping("/{id}")
+    public void deleteEventById(@PathVariable Long id, Authentication authentication) {
+        User authUser = userService.findByEmail(authentication.getName());
+        eventService.deleteEventById(id, authUser.getId());
     }
+
+
+//    @GetMapping("/{id}")
+//    public List<Event> getEventsByUserId(@PathVariable Long id, Authentication authentication){
+//        // ensure request user is same as requested id (optional)
+//        User authUser = userService.findByEmail(authentication.getName());
+//        if(!authUser.getId().equals(id)){
+//            throw new SecurityException("Access denied");
+//        }
+//        return eventService.getEventsByUserId(id);
+//    }
 }
